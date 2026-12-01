@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Öğretmenler için mobil uyumlu öğrenci takip, etkinlik, performans ödevi, araç-gereç kontrolü ve A4 rapor sistemi. Tek HTML dosyası.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📘</text></svg>">
+    <title>Öğrenci Takip Sistemi Mobil</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --primary-bg: #eff6ff;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --warning: #b45309;
+            --warning-bg: #fef3c7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --dark: #0f172a;
+            --gray: #475569;
+            --border: #cbd5e1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --bottom-nav-h: 68px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--dark);
+            line-height: 1.45;
+            padding-bottom: calc(var(--bottom-nav-h) + 30px + env(safe-area-inset-bottom));
+            overflow-x: hidden;
+        }
+
+        .noscript-alert {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 3px solid #7f1d1d;
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .brand { min-width: 0; flex: 1 1 auto; }
+        .brand h1 { font-size: 0.98rem; font-weight: 700; }
+        .brand small { display: block; font-size: 0.7rem; color: #cbd5e1; }
+        .top-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+
+        .storage-warn {
+            display: none;
+            background: #fef3c7;
+            color: #92400e;
+            border-bottom: 1px solid #f59e0b;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            min-height: 42px;
+            padding: 8px 13px;
+            border: none;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .btn:active { opacity: 0.8; }
+        .btn-primary { background: var(--primary-light); color: white; }
+        .btn-dark { background: #1e293b; color: white; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-warning { background: #d97706; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-outline { background: white; color: var(--dark); border: 1px solid var(--border); }
+        .btn-glass { background: rgba(255,255,255,0.16); color: white; border: 1px solid rgba(255,255,255,0.28); }
+        .btn-sm { min-height: 35px; padding: 5px 9px; font-size: 0.76rem; border-radius: 7px; }
+        .btn-block { width: 100%; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: #ffffff;
+            border-top: 2px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+        .bnav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--gray);
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 1px;
+            touch-action: manipulation;
+        }
+        .bnav-btn .ico { font-size: 1.25rem; line-height: 1.1; }
+        .bnav-btn.active { color: var(--primary-light); background: var(--primary-bg); border-top: 3px solid var(--primary-light); }
+
+        .container { max-width: 900px; margin: 12px auto; padding: 0 12px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .card-title { font-size: 0.98rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+        @media (min-width: 700px) {
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+            .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 16px;
+            background: #fff;
+            color: var(--dark);
+        }
+        textarea { min-height: 88px; font-size: 15px; }
+
+        .student-card-list { display: flex; flex-direction: column; gap: 9px; }
+        .stu-item-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 11px 12px;
+        }
+        .stu-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .stu-name-line { font-weight: 700; font-size: 0.95rem; color: var(--dark); }
+        .stu-no-pill {
+            background: var(--primary-bg);
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-right: 5px;
+        }
+
+        .eval-btn-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+            gap: 6px;
+            margin-top: 9px;
+        }
+        .eval-opt {
+            min-height: 40px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            color: var(--dark);
+            touch-action: manipulation;
+        }
+        .eval-opt.selected-green { background: #16a34a; color: white; border-color: #15803d; }
+        .eval-opt.selected-yellow { background: #d97706; color: white; border-color: #b45309; }
+        .eval-opt.selected-red { background: #dc2626; color: white; border-color: #b91c1c; }
+        .eval-opt.selected-blue { background: #2563eb; color: white; border-color: #1d4ed8; }
+
+        .mat-toggle-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .mat-pill-btn {
+            min-height: 40px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            color: var(--dark);
+            touch-action: manipulation;
+        }
+        .mat-pill-btn.checked {
+            background: var(--success-bg);
+            border-color: #16a34a;
+            color: var(--success);
+        }
+
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .badge-green { background: var(--success-bg); color: var(--success); }
+        .badge-yellow { background: var(--warning-bg); color: var(--warning); }
+        .badge-red { background: var(--danger-bg); color: var(--danger); }
+        .badge-blue { background: var(--primary-bg); color: var(--primary); }
+
+        .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .chip {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chip button { background: none; border: none; color: #dc2626; font-weight: bold; cursor: pointer; font-size: 1.15rem; padding: 0 4px; }
+
+        .stat-box { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+        .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.74rem; color: var(--gray); font-weight: 600; margin-top: 2px; }
+
+        .smartboard-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            color: white;
+            z-index: 9999;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .smartboard-overlay.active { display: block; }
+        .sb-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .sb-card { background: #1e293b; border-radius: 9px; padding: 10px; border-left: 5px solid #64748b; }
+        .sb-card.ok { border-left-color: #22c55e; background: rgba(22, 163, 74, 0.22); }
+        .sb-card.mid { border-left-color: #f59e0b; background: rgba(217, 119, 6, 0.22); }
+        .sb-card.no { border-left-color: #ef4444; background: rgba(220, 38, 38, 0.24); }
+
+        .a4-scroll-box { width: 100%; overflow-x: auto; background: #cbd5e1; padding: 10px; border-radius: 8px; }
+        .a4-preview {
+            background: white; width: 210mm; min-height: 297mm; margin: 0 auto;
+            padding: 12mm; color: #000; font-family: 'Times New Roman', Times, serif;
+        }
+        .a4-preview table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; }
+        .a4-preview th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #333; padding: 5px; text-align: left; }
+        .a4-preview td { border: 1px solid #333; padding: 4px 5px; color: #000; }
+
+        @media print {
+            body { background: #fff !important; }
+            body * { visibility: hidden !important; }
+            #a4PrintArea, #a4PrintArea * { visibility: visible !important; }
+            #a4PrintArea {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 6mm !important;
+                min-height: auto !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                border: none !important;
+            }
+            @page { size: A4 portrait; margin: 8mm; }
+        }
+
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+            z-index: 2000; align-items: center; justify-content: center; padding: 14px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal-box { background: white; border-radius: 12px; max-width: 460px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px; }
+
+        .toast {
+            position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 20px;
+            font-size: 0.82rem; font-weight: 600; z-index: 5000; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<noscript>
+    <div class="noscript-alert">
+        ⚠️ DİKKAT: Dosyayı kısıtlı "HTML Görüntüleyici" ile açtığınız için menüler devre dışı!<br>
+        Lütfen dosyayı <b>Google Chrome</b> veya <b>Samsung Internet</b> tarayıcısı ile açın.
+    </div>
+</noscript>
+
+<div id="toastMsg" class="toast">Kaydedildi</div>
+
+<header class="topbar">
+    <div class="brand">
+        <h1>📘 Öğrenci Takip</h1>
+        <small id="headerSubText">Mobil Sürüm v3 (Hazır)</small>
+    </div>
+    <div class="top-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openSmartboardModal()">🖥️ Tahta</button>
+        <button type="button" class="btn btn-warning btn-sm" onclick="exportBackupJSON()">💾 Yedek</button>
+        <label class="btn btn-glass btn-sm" style="margin:0;">
+            📂 Yükle
+            <input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJSON(event)">
+        </label>
+    </div>
+</header>
+
+<div id="storageWarnBanner" class="storage-warn">
+    ⚠️ Dosya korumalı modda açıldı. Verileriniz çalışır ancak tarayıcıyı kapatmadan önce sağ üstten <b>💾 Yedek</b> alınız.
+</div>
+
+<main class="container">
+
+    <!-- 1. BÖLÜM: ÖĞRENCİLER -->
+    <section id="tab-students" class="tab-panel active">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">👤 Öğrenci Ekle & Hızlı Test</div>
+                <button type="button" class="btn btn-success btn-sm" onclick="loadSampleDemoData()">🧪 Örnek Veri Yükle</button>
+            </div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Sınıf *</label>
+                    <input type="text" id="singleClass" list="classDatalist" placeholder="Örn: 9-A">
+                    <datalist id="classDatalist"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Okul No *</label>
+                    <input type="text" id="singleNo" inputmode="numeric" placeholder="Örn: 105">
+                </div>
+                <div class="form-group">
+                    <label>Adı Soyadı *</label>
+                    <input type="text" id="singleName" placeholder="Örn: Ahmet Yılmaz" onkeydown="if(event.key==='Enter') addSingleStudent()">
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="addSingleStudent()">✅ Öğrenciyi Ekle</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📋 Toplu Öğrenci Yapıştır</div>
+            </div>
+            <div class="form-group">
+                <label>Varsayılan Sınıf</label>
+                <input type="text" id="bulkDefaultClass" placeholder="Örn: 10-B">
+            </div>
+            <div class="form-group">
+                <label>Listeyi Yapıştırın (Sınıf No Ad Soyad veya No Ad Soyad)</label>
+                <textarea id="excelPasteArea" placeholder="9-A&#9;101&#9;Ahmet Yılmaz&#10;9-A&#9;102&#9;Ayşe Kaya&#10;veya:&#10;105 Mehmet Demir"></textarea>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="importStudentsFromPaste()">➕ Listeyi Aktar</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('excelPasteArea').value=''">Temizle</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🗂️ Öğrenci Listesi (<span id="totalStudentCount">0</span>)</div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedClassStudents()">🗑️ Sınıfı Sil</button>
+            </div>
+            <div id="classSummaryBadges" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <select id="filterStudentClass" onchange="renderStudentsTable()">
+                    <option value="ALL">Tüm Sınıflar</option>
+                </select>
+                <input type="text" id="searchStudentInput" oninput="renderStudentsTable()" placeholder="No veya Ad Soyad ara...">
+            </div>
+            <div id="studentsCardContainer" class="student-card-list"></div>
+        </div>
+    </section>
+
+    <!-- 2. BÖLÜM: ETKİNLİK TAKİBİ -->
+    <section id="tab-activities" class="tab-panel">
+        <div class="card" id="activityEvaluationCard" style="display:none; border:2px solid var(--primary-light);">
+            <div class="card-header">
+                <div>
+                    <div class="card-title" id="evalActHeaderTitle">Etkinlik Kontrol</div>
+                    <small id="evalActSubInfo" style="color:var(--gray);"></small>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeActivityEval()">Kapat ✖</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:10px;">
+                <select id="evalActClassSelect" onchange="renderActivityEvalTable()"></select>
+                <input type="text" id="evalActStudentSearch" oninput="renderActivityEvalTable()" placeholder="Öğrenci ara (tekil çağır)...">
+            </div>
+
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+                <button type="button" class="btn btn-success btn-sm" style="flex:1;" onclick="bulkSetActivityCriterion()">⚡ Tümüne İlk Kriteri Ver</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="launchSmartboardForCurrent('activity')">🖥️ Tahta</button>
+            </div>
+
+            <div id="activityEvalListContainer" class="student-card-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Kayıtlı Etkinlikler</div>
+                <select id="actListFilterClass" onchange="renderActivitiesList()" style="width:auto; min-height:36px; font-size:14px;">
+                    <option value="ALL">Tüm Sınıflar</option>
+                </select>
+            </div>
+            <div id="activitiesListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title" id="actFormTitle">📝 Yeni Etkinlik / Ödev Ekle</div>
+                <button type="button" class="btn btn-outline btn-sm" id="actCancelEditBtn" style="display:none;" onclick="resetActivityForm()">Vazgeç</button>
+            </div>
+            <input type="hidden" id="editActivityId">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Etkinlik / Ödev Adı *</label>
+                    <input type="text" id="actTitle" placeholder="Örn: Harita Bilgisi Ödevi">
+                </div>
+                <div class="form-group">
+                    <label>Tarih *</label>
+                    <input type="date" id="actDate">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Hedef Sınıf</label>
+                <select id="actTargetClass">
+                    <option value="ALL">Tüm Sınıflar</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Değerlendirme Kriterleri</label>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <input type="text" id="newActCritLabel" placeholder="Kriter (Örn: Tam Yaptı)" style="flex:2; min-width:130px;">
+                    <input type="number" id="newActCritScore" placeholder="Puan" value="100" style="width:78px;">
+                    <select id="newActCritColor" style="width:100px;">
+                        <option value="green">Yeşil</option>
+                        <option value="yellow">Sarı</option>
+                        <option value="red">Kırmızı</option>
+                        <option value="blue">Mavi</option>
+                    </select>
+                    <button type="button" class="btn btn-dark" onclick="addTempActivityCriterion()">+ Ekle</button>
+                </div>
+                <div id="actCriteriaChipList" class="chip-list"></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveActivity()">💾 Etkinliği Kaydet</button>
+        </div>
+    </section>
+
+    <!-- 3. BÖLÜM: PERFORMANS ÖDEVLERİ -->
+    <section id="tab-performance" class="tab-panel">
+        <div class="card" id="perfEvaluationCard" style="display:none; border:2px solid var(--primary-light);">
+            <div class="card-header">
+                <div>
+                    <div class="card-title" id="evalPerfHeaderTitle">Performans Puanla</div>
+                    <small id="evalPerfSubInfo" style="color:var(--gray);"></small>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closePerfEval()">Kapat ✖</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <select id="evalPerfClassSelect" onchange="renderPerfEvalTable()"></select>
+                <input type="text" id="evalPerfStudentSearch" oninput="renderPerfEvalTable()" placeholder="Öğrenci ara...">
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+                <button type="button" class="btn btn-success btn-sm" style="flex:1;" onclick="bulkFillFullPerformance()">⚡ Tümüne Tam Puan Ver</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="launchSmartboardForCurrent('performance')">🖥️ Tahta</button>
+            </div>
+            <div id="perfEvalListContainer" class="student-card-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📚 Performans Ödevleri</div>
+                <select id="perfListFilterClass" onchange="renderPerformanceList()" style="width:auto; min-height:36px; font-size:14px;">
+                    <option value="ALL">Tüm Sınıflar</option>
+                </select>
+            </div>
+            <div id="performanceListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title" id="perfFormTitle">🏆 Yeni Performans Ödevi Ekle</div>
+                <button type="button" class="btn btn-outline btn-sm" id="perfCancelEditBtn" style="display:none;" onclick="resetPerformanceForm()">Vazgeç</button>
+            </div>
+            <input type="hidden" id="editPerfId">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Performans Konusu *</label>
+                    <input type="text" id="perfTitle" placeholder="Örn: 1. Dönem Proje Ödevi">
+                </div>
+                <div class="form-group">
+                    <label>Tarih *</label>
+                    <input type="date" id="perfDate">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Hedef Sınıf</label>
+                <select id="perfTargetClass">
+                    <option value="ALL">Tüm Sınıflar</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Puanlama Kriterleri (Toplam: <span id="perfTotalMaxBadge">0</span> Puan)</label>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="newPerfCritName" placeholder="Kriter (Örn: İçerik)" style="flex:1;">
+                    <input type="number" id="newPerfCritMax" placeholder="Puan" value="25" style="width:85px;">
+                    <button type="button" class="btn btn-dark" onclick="addTempPerfCriterion()">+ Ekle</button>
+                </div>
+                <div id="perfCriteriaChipList" class="chip-list"></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="savePerformance()">💾 Performans Ödevini Kaydet</button>
+        </div>
+    </section>
+
+    <!-- 4. BÖLÜM: ARAÇ-GEREÇ KONTROLÜ -->
+    <section id="tab-materials" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Ders Araç-Gereç Yoklaması</div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="launchSmartboardForCurrent('material')">🖥️ Tahta</button>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Tarih</label>
+                    <input type="date" id="matCheckDate" onchange="renderMaterialCheckTable()">
+                </div>
+                <div class="form-group">
+                    <label>Sınıf</label>
+                    <select id="matCheckClass" onchange="renderMaterialCheckTable()"></select>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <button type="button" class="btn btn-success btn-sm" style="flex:1;" onclick="markAllMaterialsPresent()">✅ Tüm Sınıf Eksiksiz</button>
+                <input type="text" id="matStudentSearch" oninput="renderMaterialCheckTable()" placeholder="Öğrenci ara..." style="flex:1; min-height:36px; font-size:14px;">
+            </div>
+            <div id="matCheckListContainer" class="student-card-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🎒 Kontrol Edilen Araç-Gereç Listesi</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="newMaterialInput" placeholder="Yeni araç-gereç (Örn: Dilsiz Harita)" onkeydown="if(event.key==='Enter') addMaterialItem()">
+                <button type="button" class="btn btn-primary" onclick="addMaterialItem()">+ Ekle</button>
+            </div>
+            <div id="materialItemsChips" class="chip-list"></div>
+        </div>
+    </section>
+
+    <!-- 5. BÖLÜM: RAPOR & A4 ÇIKTI -->
+    <section id="tab-reports" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📊 Analiz ve A4 Rapor Oluştur</div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>1. Rapor Türü</label>
+                    <select id="repType" onchange="onReportTypeChange()">
+                        <option value="single_activity">Tek Etkinlik Analizi</option>
+                        <option value="all_activities">Tüm Etkinlikler Özeti</option>
+                        <option value="single_performance">Tek Performans Ödevi Raporu</option>
+                        <option value="all_performances">Tüm Performanslar Özeti</option>
+                        <option value="materials_report">Araç-Gereç Kontrol Raporu</option>
+                        <option value="student_individual">Bireysel Öğrenci Karnesi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>2. Sınıf</label>
+                    <select id="repClassSelect" onchange="onReportClassChange()"></select>
+                </div>
+                <div class="form-group" id="repItemSelectGroup">
+                    <label id="repItemLabel">3. Seçim</label>
+                    <select id="repItemSelect" onchange="onReportItemChange()"></select>
+                </div>
+                <div class="form-group" id="repCriterionFilterGroup">
+                    <label>4. Kriter Filtresi</label>
+                    <select id="repCriterionFilter" onchange="generateReport()">
+                        <option value="ALL">Tüm Öğrenciler</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin:8px 0 12px; font-size:0.82rem;">
+                <label style="display:inline-flex; align-items:center; gap:5px;">
+                    <input type="checkbox" id="chkShowStats" checked onchange="generateReport()" style="width:18px; height:18px;"> İstatistik Özeti
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:5px;">
+                    <input type="checkbox" id="chkShowNotes" checked onchange="generateReport()" style="width:18px; height:18px;"> Not Sütunu
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:5px;">
+                    <input type="checkbox" id="chkShowSignature" checked onchange="generateReport()" style="width:18px; height:18px;"> İmza Bloğu
+                </label>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn btn-danger" onclick="window.print()">🖨️ A4 PDF / Yazdır</button>
+                <button type="button" class="btn btn-primary" onclick="exportA4WordDOC()">📄 A4 Word (.DOC)</button>
+            </div>
+        </div>
+
+        <div id="reportStatsRow" class="grid-4" style="margin-bottom:12px;"></div>
+
+        <div class="card" style="padding:10px;">
+            <div style="font-size:0.78rem; color:var(--gray); margin-bottom:6px; text-align:center;">
+                ↔️ A4 Sayfa Önizlemesi (Sağa-sola kaydırarak inceleyebilirsiniz)
+            </div>
+            <div class="a4-scroll-box">
+                <div id="a4PrintArea" class="a4-preview">
+                    <div id="a4ReportContent"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. BÖLÜM: AYARLAR, YEDEKLEME & SİSTEM TESTİ -->
+    <section id="tab-settings" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚙️ Öğretmen & Okul Bilgileri</div>
+            </div>
+            <div class="form-group">
+                <label>Okul / Kurum Adı</label>
+                <input type="text" id="setSchoolName" placeholder="Okul adını yazınız">
+            </div>
+            <div class="form-group">
+                <label>Eğitim-Öğretim Yılı</label>
+                <input type="text" id="setEduYear" placeholder="2026-2027">
+            </div>
+            <div class="form-group">
+                <label>Öğretmen Adı Soyadı</label>
+                <input type="text" id="setTeacherName" placeholder="Adınız Soyadınız">
+            </div>
+            <div class="form-group">
+                <label>Branş / Ders Adı</label>
+                <input type="text" id="setBranchName" placeholder="Örn: Coğrafya">
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveSettings()">💾 Bilgileri Kaydet</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📦 Yedekleme, Örnek Veri ve Test</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn btn-warning" onclick="exportBackupJSON()">⬇️ Yedek Dosyası İndir / Paylaş (.JSON)</button>
+                <label class="btn btn-outline" style="margin:0;">
+                    ⬆️ Yedek Dosyasından Geri Yükle
+                    <input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJSON(event)">
+                </label>
+                <button type="button" class="btn btn-success" onclick="loadSampleDemoData()">🧪 Örnek Sınıf (9-A & 10-B) ve Verileri Yükle</button>
+                <button type="button" class="btn btn-dark" onclick="runSystemDiagnostics()">🩺 Tüm Menü ve Fonksiyonları Test Et</button>
+                <button type="button" class="btn btn-danger" onclick="resetAllData()">⚠️ Tüm Verileri Sıfırla</button>
+            </div>
+            <div id="diagnosticResultBox" style="display:none; margin-top:12px; padding:10px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.82rem;"></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ALT SABİT NAVİGASYON ÇUBUĞU -->
+<nav class="bottom-nav" id="bottomNavBar">
+    <button type="button" class="bnav-btn active" data-target="tab-students" onclick="switchTab('tab-students', this)">
+        <span class="ico">👥</span><span>Öğrenciler</span>
+    </button>
+    <button type="button" class="bnav-btn" data-target="tab-activities" onclick="switchTab('tab-activities', this)">
+        <span class="ico">✅</span><span>Etkinlik</span>
+    </button>
+    <button type="button" class="bnav-btn" data-target="tab-performance" onclick="switchTab('tab-performance', this)">
+        <span class="ico">🏆</span><span>Performans</span>
+    </button>
+    <button type="button" class="bnav-btn" data-target="tab-materials" onclick="switchTab('tab-materials', this)">
+        <span class="ico">🎒</span><span>Araç-Gereç</span>
+    </button>
+    <button type="button" class="bnav-btn" data-target="tab-reports" onclick="switchTab('tab-reports', this)">
+        <span class="ico">📊</span><span>Rapor/A4</span>
+    </button>
+    <button type="button" class="bnav-btn" data-target="tab-settings" onclick="switchTab('tab-settings', this)">
+        <span class="ico">⚙️</span><span>Ayarlar</span>
+    </button>
+</nav>
+
+<!-- TAM EKRAN TAHTA GÖRÜNÜMÜ -->
+<div id="smartboardOverlay" class="smartboard-overlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #334155; padding-bottom:10px;">
+        <div>
+            <h2 id="sbTitle" style="font-size:1.05rem; color:#38bdf8;">🖥️ SINIF DURUM EKRANI</h2>
+            <p id="sbSubtitle" style="font-size:0.78rem; color:#94a3b8;"></p>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeSmartboardModal()">✖ Kapat</button>
+    </div>
+
+    <div class="grid-3" style="margin-top:10px;">
+        <select id="sbModeSelect" onchange="onSbModeChange()" style="background:#1e293b; color:white; border-color:#475569; min-height:38px; font-size:14px;">
+            <option value="activity">Etkinlik Durumu</option>
+            <option value="performance">Performans Ödevi</option>
+            <option value="material">Araç-Gereç Durumu</option>
+        </select>
+        <select id="sbClassSelect" onchange="renderSmartboardGrid()" style="background:#1e293b; color:white; border-color:#475569; min-height:38px; font-size:14px;"></select>
+        <select id="sbItemSelect" onchange="renderSmartboardGrid()" style="background:#1e293b; color:white; border-color:#475569; min-height:38px; font-size:14px;"></select>
+    </div>
+
+    <div id="sbStatsBar" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; background:#1e293b; padding:8px 12px; border-radius:8px; font-size:0.82rem;"></div>
+    <div id="sbGridContainer" class="sb-grid"></div>
+</div>
+
+<!-- ÖĞRENCİ DÜZENLEME MODALI -->
+<div id="editStudentModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="card-header">
+            <div class="card-title">✏️ Öğrenci Düzenle</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeEditStudentModal()">✖</button>
+        </div>
+        <input type="hidden" id="editStuId">
+        <div class="form-group"><label>Sınıf</label><input type="text" id="editStuClass"></div>
+        <div class="form-group"><label>Okul Numarası</label><input type="text" id="editStuNo" inputmode="numeric"></div>
+        <div class="form-group"><label>Adı Soyadı</label><input type="text" id="editStuName"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" onclick="closeEditStudentModal()">İptal</button>
+            <button type="button" class="btn btn-primary" onclick="saveEditedStudent()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ogretmen_takip_mobil_v3';
+let memoryFallback = {};
+let isPersistentStorageAvailable = true;
+
+const safeStorage = {
+    getItem(key) {
+        try { return window.localStorage.getItem(key); }
+        catch (e) { isPersistentStorageAvailable = false; return memoryFallback[key] || null; }
+    },
+    setItem(key, val) {
+        try { window.localStorage.setItem(key, val); isPersistentStorageAvailable = true; return true; }
+        catch (e) { isPersistentStorageAvailable = false; memoryFallback[key] = val; return false; }
+    },
+    removeItem(key) {
+        try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ }
+        delete memoryFallback[key];
+    }
+};
+
+function getDefaultAppData() {
+    return {
+        settings: { schoolName: '', eduYear: '2026-2027', teacherName: '', branchName: '' },
+        students: [],
+        activities: [],
+        activityRecords: {},
+        performances: [],
+        performanceRecords: {},
+        materials: ['Ders Kitabı', 'Ders Defteri', 'Harita / Atlas', 'Etkinlik Föyü'],
+        materialRecords: {}
+    };
+}
+
+let appData = getDefaultAppData();
+
+function sanitizeAppData(rawObj) {
+    const def = getDefaultAppData();
+    if (!rawObj || typeof rawObj !== 'object') return def;
+    return {
+        settings: { ...def.settings, ...(rawObj.settings || {}) },
+        students: Array.isArray(rawObj.students) ? rawObj.students : [],
+        activities: Array.isArray(rawObj.activities) ? rawObj.activities : [],
+        activityRecords: (rawObj.activityRecords && typeof rawObj.activityRecords === 'object') ? rawObj.activityRecords : {},
+        performances: Array.isArray(rawObj.performances) ? rawObj.performances : [],
+        performanceRecords: (rawObj.performanceRecords && typeof rawObj.performanceRecords === 'object') ? rawObj.performanceRecords : {},
+        materials: (Array.isArray(rawObj.materials) && rawObj.materials.length > 0) ? rawObj.materials : def.materials,
+        materialRecords: (rawObj.materialRecords && typeof rawObj.materialRecords === 'object') ? rawObj.materialRecords : {}
+    };
+}
+
+let tempActCriteria = [
+    { id: 'c_tam', label: 'Tam Yaptı', score: 100, color: 'green' },
+    { id: 'c_eksik', label: 'Eksik Yaptı', score: 50, color: 'yellow' },
+    { id: 'c_yok', label: 'Yapmadı', score: 0, color: 'red' }
+];
+let tempPerfCriteria = [
+    { id: 'p_icerik', name: 'İçerik ve Doğruluk', maxScore: 40 },
+    { id: 'p_duzen', name: 'Tertip ve Düzen', maxScore: 30 },
+    { id: 'p_teslim', name: 'Zamanında Teslim', maxScore: 30 }
+];
+
+let activeActivityId = null;
+let activePerformanceId = null;
+let toastTimer = null;
+
+function uid() {
+    return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+function trUpper(s) {
+    return String(s || '').toLocaleUpperCase('tr-TR');
+}
+
+function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 1600);
+}
+
+function loadFromStorage() {
+    try {
+        const raw = safeStorage.getItem(STORAGE_KEY) || safeStorage.getItem('ogretmen_takip_mobil_v2') || safeStorage.getItem('ogretmen_takip_mobil_v1');
+        if (raw) appData = sanitizeAppData(JSON.parse(raw));
+    } catch (e) {
+        appData = getDefaultAppData();
+    }
+    if (!isPersistentStorageAvailable) {
+        const warn = document.getElementById('storageWarnBanner');
+        if (warn) warn.style.display = 'block';
+    }
+}
+
+function persistData(silent = false) {
+    const ok = safeStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    if (!ok) {
+        const warn = document.getElementById('storageWarnBanner');
+        if (warn) warn.style.display = 'block';
+    }
+    if (!silent) showToast(ok ? '✓ Kaydedildi' : '✓ Belleğe Alındı');
+}
+
+function initApp() {
+    loadFromStorage();
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('actDate').value = today;
+    document.getElementById('perfDate').value = today;
+    document.getElementById('matCheckDate').value = today;
+
+    renderTempActCriteria();
+    renderTempPerfCriteria();
+    refreshAllUI();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
+
+function switchTab(tabId, btnEl) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+    window.scrollTo(0, 0);
+
+    if (tabId === 'tab-materials') renderMaterialCheckTable();
+    if (tabId === 'tab-reports') onReportTypeChange();
+}
+
+function getUniqueClasses() {
+    const set = new Set(appData.students.map(s => String(s.className || '').trim()).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr', { numeric: true }));
+}
+
+function getStudentsByClass(className) {
+    let list = appData.students;
+    if (className && className !== 'ALL') {
+        list = list.filter(s => s.className === className);
+    }
+    return [...list].sort((a, b) => {
+        const cDiff = String(a.className).localeCompare(String(b.className), 'tr', { numeric: true });
+        if (cDiff !== 0) return cDiff;
+        return String(a.no).localeCompare(String(b.no), 'tr', { numeric: true });
+    });
+}
+
+function refreshAllUI() {
+    document.getElementById('setSchoolName').value = appData.settings.schoolName || '';
+    document.getElementById('setEduYear').value = appData.settings.eduYear || '2026-2027';
+    document.getElementById('setTeacherName').value = appData.settings.teacherName || '';
+    document.getElementById('setBranchName').value = appData.settings.branchName || '';
+
+    if (appData.settings.teacherName) {
+        document.getElementById('headerSubText').textContent = `${appData.settings.teacherName} ${appData.settings.branchName ? '• ' + appData.settings.branchName : ''}`;
+    }
+
+    populateAllClassDropdowns();
+    renderStudentsTable();
+    renderActivitiesList();
+    renderPerformanceList();
+    renderMaterialItemsChips();
+    renderMaterialCheckTable();
+    if (activeActivityId) renderActivityEvalTable();
+    if (activePerformanceId) renderPerfEvalTable();
+}
+
+function populateAllClassDropdowns() {
+    const classes = getUniqueClasses();
+    document.getElementById('classDatalist').innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">`).join('');
+
+    ['filterStudentClass', 'actTargetClass', 'actListFilterClass', 'perfTargetClass', 'perfListFilterClass'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">Tüm Sınıflar</option>` + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (classes.includes(prev) || prev === 'ALL') el.value = prev;
+    });
+
+    ['matCheckClass', 'repClassSelect', 'sbClassSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = classes.length
+            ? classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')
+            : `<option value="">Önce Öğrenci Ekleyin</option>`;
+        if (classes.includes(prev)) el.value = prev;
+    });
+}
+
+/* ========== YARDIMCI TEMİZLİK ========== */
+function cleanupStudentRecords(stuIds) {
+    const ids = new Set(stuIds);
+    const belongsTo = (key) => Array.from(ids).some(id => key.endsWith('_' + id));
+    Object.keys(appData.activityRecords).forEach(k => { if (belongsTo(k)) delete appData.activityRecords[k]; });
+    Object.keys(appData.performanceRecords).forEach(k => { if (belongsTo(k)) delete appData.performanceRecords[k]; });
+    Object.keys(appData.materialRecords).forEach(k => { if (belongsTo(k)) delete appData.materialRecords[k]; });
+}
+function cleanupActivityRecords(actId) {
+    Object.keys(appData.activityRecords).forEach(k => { if (k.startsWith(actId + '_')) delete appData.activityRecords[k]; });
+}
+function cleanupPerformanceRecords(perfId) {
+    Object.keys(appData.performanceRecords).forEach(k => { if (k.startsWith(perfId + '_')) delete appData.performanceRecords[k]; });
+}
+
+/* 1. ÖĞRENCİ İŞLEMLERİ */
+function addSingleStudent() {
+    const className = trUpper(document.getElementById('singleClass').value.trim());
+    const no = document.getElementById('singleNo').value.trim();
+    const name = document.getElementById('singleName').value.trim();
+    if (!className || !no || !name) { alert('Lütfen Sınıf, Okul No ve Ad Soyad alanlarını doldurun.'); return; }
+    const dup = appData.students.find(s => s.className === className && s.no === no);
+    if (dup) {
+        if (!confirm(`${className} sınıfında ${no} numaralı öğrenci zaten var: ${dup.name}. Yine de eklemek istiyor musunuz?`)) return;
+    }
+    appData.students.push({ id: uid(), className, no, name });
+    document.getElementById('singleNo').value = '';
+    document.getElementById('singleName').value = '';
+    document.getElementById('singleNo').focus();
+    persistData();
+    refreshAllUI();
+}
+
+function importStudentsFromPaste() {
+    const raw = document.getElementById('excelPasteArea').value.trim();
+    const defaultClass = trUpper(document.getElementById('bulkDefaultClass').value.trim());
+    if (!raw) { alert('Lütfen listeyi metin kutusuna yapıştırın.'); return; }
+
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let addedCount = 0;
+    let duplicateCount = 0;
+
+    lines.forEach(line => {
+        let cols = line.split('\t').map(c => c.trim()).filter(Boolean);
+        if (cols.length < 2) cols = line.split(';').map(c => c.trim()).filter(Boolean);
+        if (cols.length < 2) {
+            const m = line.match(/^(\d+)\s+(.+)$/);
+            if (m) cols = [m[1], m[2]];
+        }
+        let sClass = '', sNo = '', sName = '';
+        if (cols.length >= 3) {
+            sClass = trUpper(cols[0]); sNo = cols[1]; sName = cols.slice(2).join(' ');
+        } else if (cols.length === 2) {
+            if (/^\d+$/.test(cols[0])) { sNo = cols[0]; sName = cols[1]; sClass = defaultClass || 'GENEL'; }
+            else if (/^\d+$/.test(cols[1])) { sName = cols[0]; sNo = cols[1]; sClass = defaultClass || 'GENEL'; }
+        }
+        if (sNo.toLowerCase().includes('no') && sName.toLowerCase().includes('ad')) return;
+        if (sNo && sName) {
+            const dup = appData.students.find(s => s.className === sClass && s.no === sNo);
+            if (dup) { duplicateCount++; return; }
+            appData.students.push({ id: uid(), className: sClass, no: sNo, name: sName });
+            addedCount++;
+        }
+    });
+
+    if (addedCount > 0) {
+        document.getElementById('excelPasteArea').value = '';
+        persistData();
+        refreshAllUI();
+        alert(`✅ ${addedCount} öğrenci eklendi!${duplicateCount ? '\n⏭️ ' + duplicateCount + ' mükerrer atlandı.' : ''}`);
+    } else {
+        alert(duplicateCount ? `Tüm satırlar mükerrer (${duplicateCount} adet).` : 'Geçerli öğrenci satırı okunamadı.');
+    }
+}
+
+function renderStudentsTable() {
+    const filterClass = document.getElementById('filterStudentClass').value;
+    const search = document.getElementById('searchStudentInput').value.toLowerCase().trim();
+    let list = getStudentsByClass(filterClass);
+    if (search) list = list.filter(s => s.name.toLowerCase().includes(search) || String(s.no).includes(search));
+
+    document.getElementById('totalStudentCount').textContent = list.length;
+    const classes = getUniqueClasses();
+    document.getElementById('classSummaryBadges').innerHTML = classes.length
+        ? classes.map(c => `<span class="badge badge-blue">${escapeHtml(c)}: ${appData.students.filter(s => s.className === c).length}</span>`).join('')
+        : '<span style="color:var(--gray); font-size:0.82rem;">Henüz sınıf yok. Üstteki "Örnek Veri Yükle" butonuna basarak test edebilirsiniz.</span>';
+
+    const container = document.getElementById('studentsCardContainer');
+    if (!list.length) {
+        container.innerHTML = `<div style="text-align:center; color:var(--gray); padding:18px;">Kayıtlı öğrenci bulunamadı.</div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(s => `
+        <div class="stu-item-card">
+            <div class="stu-item-top">
+                <div>
+                    <span class="badge badge-blue" style="margin-right:4px;">${escapeHtml(s.className)}</span>
+                    <span class="stu-no-pill">${escapeHtml(s.no)}</span>
+                    <span class="stu-name-line">${escapeHtml(s.name)}</span>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openEditStudentModal('${s.id}')" aria-label="Öğrenciyi Düzenle">✏️</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" aria-label="Öğrenciyi Sil">🗑️</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openEditStudentModal(id) {
+    const stu = appData.students.find(s => s.id === id);
+    if (!stu) return;
+    document.getElementById('editStuId').value = stu.id;
+    document.getElementById('editStuClass').value = stu.className;
+    document.getElementById('editStuNo').value = stu.no;
+    document.getElementById('editStuName').value = stu.name;
+    document.getElementById('editStudentModal').classList.add('active');
+}
+function closeEditStudentModal() { document.getElementById('editStudentModal').classList.remove('active'); }
+function saveEditedStudent() {
+    const stu = appData.students.find(s => s.id === document.getElementById('editStuId').value);
+    if (!stu) return;
+    const newClass = trUpper(document.getElementById('editStuClass').value.trim());
+    const newNo = document.getElementById('editStuNo').value.trim();
+    const newName = document.getElementById('editStuName').value.trim();
+    if (!newClass || !newNo || !newName) { alert('Tüm alanlar doldurulmalıdır.'); return; }
+    const dup = appData.students.find(s => s.id !== stu.id && s.className === newClass && s.no === newNo);
+    if (dup) { alert(`${newClass} sınıfında ${newNo} numaralı öğrenci zaten var: ${dup.name}`); return; }
+    stu.className = newClass;
+    stu.no = newNo;
+    stu.name = newName;
+    closeEditStudentModal();
+    persistData();
+    refreshAllUI();
+}
+function deleteStudent(id) {
+    if (!confirm('Bu öğrenciyi silmek istediğinize emin misiniz?\n(İlgili etkinlik, performans ve araç-gereç kayıtları da silinecek.)')) return;
+    appData.students = appData.students.filter(s => s.id !== id);
+    cleanupStudentRecords([id]);
+    persistData();
+    refreshAllUI();
+}
+function deleteSelectedClassStudents() {
+    const cls = document.getElementById('filterStudentClass').value;
+    if (cls === 'ALL') { alert('Önce sınıf filtresinden silmek istediğiniz sınıfı seçin.'); return; }
+    if (!confirm(`${cls} sınıfındaki TÜM öğrencileri ve ilgili kayıtları silmek istediğinize emin misiniz?`)) return;
+    const removedIds = appData.students.filter(s => s.className === cls).map(s => s.id);
+    appData.students = appData.students.filter(s => s.className !== cls);
+    cleanupStudentRecords(removedIds);
+    persistData();
+    refreshAllUI();
+}
+
+/* 2. ETKİNLİK TAKİBİ */
+function addTempActivityCriterion() {
+    const label = document.getElementById('newActCritLabel').value.trim();
+    const score = parseFloat(document.getElementById('newActCritScore').value) || 0;
+    const color = document.getElementById('newActCritColor').value;
+    if (!label) return;
+    tempActCriteria.push({ id: uid(), label, score, color });
+    document.getElementById('newActCritLabel').value = '';
+    renderTempActCriteria();
+}
+function removeTempActCriterion(idx) {
+    if (tempActCriteria.length <= 1) { alert('En az 1 kriter olmalı.'); return; }
+    tempActCriteria.splice(idx, 1);
+    renderTempActCriteria();
+}
+function renderTempActCriteria() {
+    document.getElementById('actCriteriaChipList').innerHTML = tempActCriteria.map((c, idx) => `
+        <span class="chip" style="border-left: 4px solid ${c.color === 'green' ? '#16a34a' : c.color === 'yellow' ? '#d97706' : c.color === 'red' ? '#dc2626' : '#2563eb'};">
+            ${escapeHtml(c.label)} (${c.score}p)
+            <button type="button" onclick="removeTempActCriterion(${idx})" aria-label="Kriteri kaldır">×</button>
+        </span>
+    `).join('');
+}
+function saveActivity() {
+    const title = document.getElementById('actTitle').value.trim();
+    const date = document.getElementById('actDate').value;
+    const targetClass = document.getElementById('actTargetClass').value;
+    const editId = document.getElementById('editActivityId').value;
+    if (!title || !date) { alert('Etkinlik adı ve tarih giriniz.'); return; }
+
+    if (editId) {
+        const act = appData.activities.find(a => a.id === editId);
+        if (act) {
+            act.title = title; act.date = date; act.targetClass = targetClass;
+            act.criteria = JSON.parse(JSON.stringify(tempActCriteria));
+            activeActivityId = act.id;
+        }
+    } else {
+        const newAct = { id: uid(), title, date, targetClass, criteria: JSON.parse(JSON.stringify(tempActCriteria)) };
+        appData.activities.push(newAct);
+        activeActivityId = newAct.id;
+    }
+    resetActivityForm();
+    persistData();
+    renderActivitiesList();
+    if (activeActivityId) openActivityEvaluation(activeActivityId);
+}
+function editActivity(id) {
+    const act = appData.activities.find(a => a.id === id);
+    if (!act) return;
+    document.getElementById('editActivityId').value = act.id;
+    document.getElementById('actTitle').value = act.title;
+    document.getElementById('actDate').value = act.date;
+    document.getElementById('actTargetClass').value = act.targetClass;
+    tempActCriteria = JSON.parse(JSON.stringify(act.criteria));
+    renderTempActCriteria();
+    document.getElementById('actFormTitle').textContent = '✏️ Etkinliği Düzenle';
+    document.getElementById('actCancelEditBtn').style.display = 'inline-block';
+    document.getElementById('actFormTitle').scrollIntoView({ behavior: 'smooth' });
+}
+function resetActivityForm() {
+    document.getElementById('editActivityId').value = '';
+    document.getElementById('actTitle').value = '';
+    document.getElementById('actFormTitle').textContent = '📝 Yeni Etkinlik / Ödev Ekle';
+    document.getElementById('actCancelEditBtn').style.display = 'none';
+    tempActCriteria = [
+        { id: 'c_tam', label: 'Tam Yaptı', score: 100, color: 'green' },
+        { id: 'c_eksik', label: 'Eksik Yaptı', score: 50, color: 'yellow' },
+        { id: 'c_yok', label: 'Yapmadı', score: 0, color: 'red' }
+    ];
+    renderTempActCriteria();
+}
+function deleteActivity(id) {
+    if (!confirm('Bu etkinliği silmek istediğinize emin misiniz?\n(İlgili değerlendirmeler de silinecek.)')) return;
+    appData.activities = appData.activities.filter(a => a.id !== id);
+    cleanupActivityRecords(id);
+    if (activeActivityId === id) closeActivityEval();
+    persistData();
+    renderActivitiesList();
+}
+function closeActivityEval() {
+    activeActivityId = null;
+    document.getElementById('activityEvaluationCard').style.display = 'none';
+    renderActivitiesList();
+}
+function renderActivitiesList() {
+    const filterCls = document.getElementById('actListFilterClass').value;
+    let sorted = [...appData.activities].sort((a, b) => b.date.localeCompare(a.date));
+    if (filterCls !== 'ALL') sorted = sorted.filter(a => a.targetClass === 'ALL' || a.targetClass === filterCls);
+
+    const container = document.getElementById('activitiesListContainer');
+    if (!sorted.length) {
+        container.innerHTML = `<div style="color:var(--gray); text-align:center; padding:18px;">Henüz etkinlik yok. Aşağıdan yeni etkinlik ekleyebilirsiniz.</div>`;
+        return;
+    }
+
+    container.innerHTML = sorted.map(act => `
+        <div class="stu-item-card" style="border: 2px solid ${act.id === activeActivityId ? 'var(--primary-light)' : '#cbd5e1'}; background: ${act.id === activeActivityId ? '#eff6ff' : '#fff'};">
+            <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(act.title)}</div>
+            <div style="font-size:0.78rem; color:var(--gray); margin:3px 0 6px;">
+                📅 ${formatDateTR(act.date)} • 🏫 ${act.targetClass === 'ALL' ? 'Tüm Sınıflar' : escapeHtml(act.targetClass)}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
+                ${act.criteria.map(c => `<span class="badge badge-${c.color}">${escapeHtml(c.label)}: ${c.score}p</span>`).join('')}
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openActivityEvaluation('${act.id}')">✅ Değerlendir</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="editActivity('${act.id}')" aria-label="Düzenle">✏️</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity('${act.id}')" aria-label="Sil">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+}
+function openActivityEvaluation(actId) {
+    activeActivityId = actId;
+    const act = appData.activities.find(a => a.id === actId);
+    if (!act) return;
+
+    renderActivitiesList();
+    const card = document.getElementById('activityEvaluationCard');
+    card.style.display = 'block';
+    document.getElementById('evalActHeaderTitle').textContent = `✍️ ${act.title}`;
+    document.getElementById('evalActSubInfo').textContent = `Tarih: ${formatDateTR(act.date)}`;
+
+    const classes = getUniqueClasses();
+    const sel = document.getElementById('evalActClassSelect');
+    sel.innerHTML = act.targetClass !== 'ALL'
+        ? `<option value="${escapeHtml(act.targetClass)}">${escapeHtml(act.targetClass)}</option>`
+        : (classes.length ? classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') : `<option value="">Önce Öğrenci Ekleyin</option>`);
+
+    renderActivityEvalTable();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderActivityEvalTable() {
+    const act = appData.activities.find(a => a.id === activeActivityId);
+    if (!act) return;
+
+    const cls = document.getElementById('evalActClassSelect').value;
+    const search = document.getElementById('evalActStudentSearch').value.toLowerCase().trim();
+    let students = getStudentsByClass(cls);
+    if (search) students = students.filter(s => s.name.toLowerCase().includes(search) || String(s.no).includes(search));
+
+    const container = document.getElementById('activityEvalListContainer');
+    if (!students.length) {
+        container.innerHTML = `<div style="text-align:center; padding:16px; color:var(--gray);">Bu sınıfta öğrenci bulunamadı.</div>`;
+        return;
+    }
+
+    container.innerHTML = students.map(stu => {
+        const key = `${act.id}_${stu.id}`;
+        const rec = appData.activityRecords[key] || { critId: '', note: '' };
+        const selectedCrit = act.criteria.find(c => c.id === rec.critId);
+
+        return `
+        <div class="stu-item-card">
+            <div class="stu-item-top">
+                <div>
+                    <span class="stu-no-pill">${escapeHtml(stu.no)}</span>
+                    <span class="stu-name-line">${escapeHtml(stu.name)}</span>
+                </div>
+                <span class="badge ${selectedCrit ? 'badge-' + selectedCrit.color : 'badge-blue'}">
+                    ${selectedCrit ? selectedCrit.score + ' Puan' : 'Bekliyor'}
+                </span>
+            </div>
+            <div class="eval-btn-group">
+                ${act.criteria.map(c => `
+                    <button type="button" class="eval-opt ${rec.critId === c.id ? 'selected-' + c.color : ''}"
+                            onclick="setStudentActivityCrit('${act.id}', '${stu.id}', '${c.id}')">
+                        ${escapeHtml(c.label)}
+                    </button>
+                `).join('')}
+            </div>
+            <input type="text" value="${escapeHtml(rec.note || '')}" placeholder="İsteğe bağlı not yazın..."
+                   onchange="setStudentActivityNote('${act.id}', '${stu.id}', this.value)"
+                   style="margin-top:8px; min-height:36px; font-size:14px;">
+        </div>
+        `;
+    }).join('');
+}
+function setStudentActivityCrit(actId, stuId, critId) {
+    const key = `${actId}_${stuId}`;
+    if (!appData.activityRecords[key]) appData.activityRecords[key] = { critId: '', note: '' };
+    appData.activityRecords[key].critId = (appData.activityRecords[key].critId === critId) ? '' : critId;
+    persistData();
+    renderActivityEvalTable();
+}
+function setStudentActivityNote(actId, stuId, note) {
+    const key = `${actId}_${stuId}`;
+    if (!appData.activityRecords[key]) appData.activityRecords[key] = { critId: '', note: '' };
+    appData.activityRecords[key].note = note;
+    persistData();
+}
+function bulkSetActivityCriterion() {
+    const act = appData.activities.find(a => a.id === activeActivityId);
+    if (!act || !act.criteria.length) return;
+    const cls = document.getElementById('evalActClassSelect').value;
+    getStudentsByClass(cls).forEach(stu => {
+        const key = `${act.id}_${stu.id}`;
+        if (!appData.activityRecords[key]) appData.activityRecords[key] = { critId: '', note: '' };
+        appData.activityRecords[key].critId = act.criteria[0].id;
+    });
+    persistData();
+    renderActivityEvalTable();
+}
+
+/* 3. PERFORMANS ÖDEVLERİ */
+function addTempPerfCriterion() {
+    const name = document.getElementById('newPerfCritName').value.trim();
+    const maxScore = parseFloat(document.getElementById('newPerfCritMax').value) || 0;
+    if (!name || maxScore <= 0) return;
+    tempPerfCriteria.push({ id: uid(), name, maxScore });
+    document.getElementById('newPerfCritName').value = '';
+    renderTempPerfCriteria();
+}
+function removeTempPerfCriterion(idx) {
+    if (tempPerfCriteria.length <= 1) return;
+    tempPerfCriteria.splice(idx, 1);
+    renderTempPerfCriteria();
+}
+function renderTempPerfCriteria() {
+    document.getElementById('perfCriteriaChipList').innerHTML = tempPerfCriteria.map((c, idx) => `
+        <span class="chip">${escapeHtml(c.name)} (${c.maxScore}p) <button type="button" onclick="removeTempPerfCriterion(${idx})" aria-label="Kriteri kaldır">×</button></span>
+    `).join('');
+    document.getElementById('perfTotalMaxBadge').textContent = tempPerfCriteria.reduce((a, b) => a + Number(b.maxScore), 0);
+}
+function savePerformance() {
+    const title = document.getElementById('perfTitle').value.trim();
+    const date = document.getElementById('perfDate').value;
+    const targetClass = document.getElementById('perfTargetClass').value;
+    const editId = document.getElementById('editPerfId').value;
+    if (!title || !date) { alert('Konu ve tarih giriniz.'); return; }
+
+    if (editId) {
+        const perf = appData.performances.find(p => p.id === editId);
+        if (perf) {
+            perf.title = title; perf.date = date; perf.targetClass = targetClass;
+            perf.criteria = JSON.parse(JSON.stringify(tempPerfCriteria));
+            activePerformanceId = perf.id;
+        }
+    } else {
+        const newPerf = { id: uid(), title, date, targetClass, criteria: JSON.parse(JSON.stringify(tempPerfCriteria)) };
+        appData.performances.push(newPerf);
+        activePerformanceId = newPerf.id;
+    }
+    resetPerformanceForm();
+    persistData();
+    renderPerformanceList();
+    if (activePerformanceId) openPerformanceEvaluation(activePerformanceId);
+}
+function editPerformance(id) {
+    const perf = appData.performances.find(p => p.id === id);
+    if (!perf) return;
+    document.getElementById('editPerfId').value = perf.id;
+    document.getElementById('perfTitle').value = perf.title;
+    document.getElementById('perfDate').value = perf.date;
+    document.getElementById('perfTargetClass').value = perf.targetClass;
+    tempPerfCriteria = JSON.parse(JSON.stringify(perf.criteria));
+    renderTempPerfCriteria();
+    document.getElementById('perfFormTitle').textContent = '✏️ Performans Ödevini Düzenle';
+    document.getElementById('perfCancelEditBtn').style.display = 'inline-block';
+    document.getElementById('perfFormTitle').scrollIntoView({ behavior: 'smooth' });
+}
+function resetPerformanceForm() {
+    document.getElementById('editPerfId').value = '';
+    document.getElementById('perfTitle').value = '';
+    document.getElementById('perfFormTitle').textContent = '🏆 Yeni Performans Ödevi Ekle';
+    document.getElementById('perfCancelEditBtn').style.display = 'none';
+    tempPerfCriteria = [
+        { id: 'p_icerik', name: 'İçerik ve Doğruluk', maxScore: 40 },
+        { id: 'p_duzen', name: 'Tertip ve Düzen', maxScore: 30 },
+        { id: 'p_teslim', name: 'Zamanında Teslim', maxScore: 30 }
+    ];
+    renderTempPerfCriteria();
+}
+function deletePerformance(id) {
+    if (!confirm('Performans ödevini silmek istediğinize emin misiniz?\n(İlgili puanlamalar da silinecek.)')) return;
+    appData.performances = appData.performances.filter(p => p.id !== id);
+    cleanupPerformanceRecords(id);
+    if (activePerformanceId === id) closePerfEval();
+    persistData();
+    renderPerformanceList();
+}
+function closePerfEval() {
+    activePerformanceId = null;
+    document.getElementById('perfEvaluationCard').style.display = 'none';
+    renderPerformanceList();
+}
+function renderPerformanceList() {
+    const filterCls = document.getElementById('perfListFilterClass').value;
+    let sorted = [...appData.performances].sort((a, b) => b.date.localeCompare(a.date));
+    if (filterCls !== 'ALL') sorted = sorted.filter(p => p.targetClass === 'ALL' || p.targetClass === filterCls);
+
+    const container = document.getElementById('performanceListContainer');
+    if (!sorted.length) {
+        container.innerHTML = `<div style="color:var(--gray); text-align:center; padding:18px;">Henüz performans ödevi tanımlanmadı.</div>`;
+        return;
+    }
+
+    container.innerHTML = sorted.map(perf => {
+        const maxTot = perf.criteria.reduce((a, b) => a + Number(b.maxScore), 0);
+        return `
+        <div class="stu-item-card" style="border: 2px solid ${perf.id === activePerformanceId ? 'var(--primary-light)' : '#cbd5e1'}; background: ${perf.id === activePerformanceId ? '#eff6ff' : '#fff'};">
+            <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(perf.title)}</div>
+            <div style="font-size:0.78rem; color:var(--gray); margin:3px 0 8px;">
+                📅 ${formatDateTR(perf.date)} • 🏫 ${perf.targetClass === 'ALL' ? 'Tüm Sınıflar' : escapeHtml(perf.targetClass)} • 🎯 Tam: ${maxTot}p
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openPerformanceEvaluation('${perf.id}')">📊 Puanla</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="editPerformance('${perf.id}')" aria-label="Düzenle">✏️</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deletePerformance('${perf.id}')" aria-label="Sil">🗑️</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+function openPerformanceEvaluation(perfId) {
+    activePerformanceId = perfId;
+    const perf = appData.performances.find(p => p.id === perfId);
+    if (!perf) return;
+
+    renderPerformanceList();
+    const card = document.getElementById('perfEvaluationCard');
+    card.style.display = 'block';
+    document.getElementById('evalPerfHeaderTitle').textContent = `📊 ${perf.title}`;
+    document.getElementById('evalPerfSubInfo').textContent = `Tarih: ${formatDateTR(perf.date)}`;
+
+    const classes = getUniqueClasses();
+    const sel = document.getElementById('evalPerfClassSelect');
+    sel.innerHTML = perf.targetClass !== 'ALL'
+        ? `<option value="${escapeHtml(perf.targetClass)}">${escapeHtml(perf.targetClass)}</option>`
+        : (classes.length ? classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') : `<option value="">Öğrenci Yok</option>`);
+
+    renderPerfEvalTable();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderPerfEvalTable() {
+    const perf = appData.performances.find(p => p.id === activePerformanceId);
+    if (!perf) return;
+
+    const cls = document.getElementById('evalPerfClassSelect').value;
+    const search = document.getElementById('evalPerfStudentSearch').value.toLowerCase().trim();
+    let students = getStudentsByClass(cls);
+    if (search) students = students.filter(s => s.name.toLowerCase().includes(search) || String(s.no).includes(search));
+
+    const container = document.getElementById('perfEvalListContainer');
+    if (!students.length) {
+        container.innerHTML = `<div style="text-align:center; padding:16px;">Bu sınıfta öğrenci yok.</div>`;
+        return;
+    }
+
+    const maxTot = perf.criteria.reduce((a, b) => a + Number(b.maxScore), 0);
+
+    container.innerHTML = students.map(stu => {
+        const key = `${perf.id}_${stu.id}`;
+        const rec = appData.performanceRecords[key] || { scores: {}, note: '' };
+        let total = 0, hasAny = false;
+
+        const critRows = perf.criteria.map(c => {
+            const val = rec.scores[c.id];
+            if (val !== undefined && val !== '') { total += Number(val); hasAny = true; }
+            return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
+                <span style="font-size:0.82rem; color:#334155;">${escapeHtml(c.name)} <small>(Max ${c.maxScore})</small></span>
+                <input type="number" step="0.5" inputmode="decimal" min="0" max="${c.maxScore}" value="${val !== undefined ? val : ''}"
+                       onchange="setStudentPerfScore('${perf.id}', '${stu.id}', '${c.id}', this.value, ${c.maxScore})"
+                       style="width:82px; min-height:36px; text-align:center; font-weight:bold;">
+            </div>`;
+        }).join('');
+
+        return `
+        <div class="stu-item-card">
+            <div class="stu-item-top">
+                <div>
+                    <span class="stu-no-pill">${escapeHtml(stu.no)}</span>
+                    <span class="stu-name-line">${escapeHtml(stu.name)}</span>
+                </div>
+                <span class="badge ${hasAny ? (total >= maxTot * 0.5 ? 'badge-green' : 'badge-red') : 'badge-blue'}" style="font-size:0.82rem;">
+                    ${hasAny ? `Toplam: ${total} / ${maxTot}` : 'Puanlanmadı'}
+                </span>
+            </div>
+            ${critRows}
+            <input type="text" value="${escapeHtml(rec.note || '')}" placeholder="Açıklama / Not..."
+                   onchange="setStudentPerfNote('${perf.id}', '${stu.id}', this.value)"
+                   style="margin-top:8px; min-height:36px; font-size:14px;">
+        </div>`;
+    }).join('');
+}
+function setStudentPerfScore(perfId, stuId, critId, rawVal, maxScore) {
+    const key = `${perfId}_${stuId}`;
+    if (!appData.performanceRecords[key]) appData.performanceRecords[key] = { scores: {}, note: '' };
+    if (rawVal === '') {
+        delete appData.performanceRecords[key].scores[critId];
+    } else {
+        let num = Math.max(0, Math.min(maxScore, parseFloat(rawVal) || 0));
+        appData.performanceRecords[key].scores[critId] = num;
+    }
+    persistData();
+    renderPerfEvalTable();
+}
+function setStudentPerfNote(perfId, stuId, note) {
+    const key = `${perfId}_${stuId}`;
+    if (!appData.performanceRecords[key]) appData.performanceRecords[key] = { scores: {}, note: '' };
+    appData.performanceRecords[key].note = note;
+    persistData();
+}
+function bulkFillFullPerformance() {
+    const perf = appData.performances.find(p => p.id === activePerformanceId);
+    if (!perf) return;
+    const cls = document.getElementById('evalPerfClassSelect').value;
+    getStudentsByClass(cls).forEach(stu => {
+        const key = `${perf.id}_${stu.id}`;
+        if (!appData.performanceRecords[key]) appData.performanceRecords[key] = { scores: {}, note: '' };
+        perf.criteria.forEach(c => appData.performanceRecords[key].scores[c.id] = Number(c.maxScore));
+    });
+    persistData();
+    renderPerfEvalTable();
+}
+
+/* 4. ARAÇ-GEREÇ KONTROLÜ */
+function addMaterialItem() {
+    const val = document.getElementById('newMaterialInput').value.trim();
+    if (val && !appData.materials.includes(val)) {
+        appData.materials.push(val);
+        persistData();
+        renderMaterialItemsChips();
+        renderMaterialCheckTable();
+    }
+    document.getElementById('newMaterialInput').value = '';
+}
+function removeMaterialItem(idx) {
+    if (appData.materials.length <= 1) { alert('En az 1 araç-gereç tanımlı olmalıdır.'); return; }
+    appData.materials.splice(idx, 1);
+    persistData();
+    renderMaterialItemsChips();
+    renderMaterialCheckTable();
+}
+function renderMaterialItemsChips() {
+    document.getElementById('materialItemsChips').innerHTML = appData.materials.map((m, idx) => `
+        <span class="chip">📘 ${escapeHtml(m)} <button type="button" onclick="removeMaterialItem(${idx})" aria-label="Kaldır">×</button></span>
+    `).join('');
+}
+function renderMaterialCheckTable() {
+    const date = document.getElementById('matCheckDate').value;
+    const cls = document.getElementById('matCheckClass').value;
+    const search = document.getElementById('matStudentSearch').value.toLowerCase().trim();
+
+    let students = getStudentsByClass(cls);
+    if (search) students = students.filter(s => s.name.toLowerCase().includes(search) || String(s.no).includes(search));
+
+    const container = document.getElementById('matCheckListContainer');
+    if (!students.length) {
+        container.innerHTML = `<div style="text-align:center; padding:16px; color:var(--gray);">Bu sınıfta kayıtlı öğrenci yok.</div>`;
+        return;
+    }
+
+    const tot = appData.materials.length;
+    container.innerHTML = students.map(stu => {
+        const key = `${date}_${cls}_${stu.id}`;
+        const rec = appData.materialRecords[key] || {};
+        let cnt = 0;
+
+        const buttonsHtml = appData.materials.map((m, mIdx) => {
+            const chk = !!rec[m];
+            if (chk) cnt++;
+            return `
+            <button type="button" class="mat-pill-btn ${chk ? 'checked' : ''}"
+                    onclick="toggleStudentMaterialByIndex('${date}', '${stu.id}', ${mIdx})">
+                <span>${escapeHtml(m)}</span>
+                <span>${chk ? '✅' : '⬜'}</span>
+            </button>`;
+        }).join('');
+
+        const badge = cnt === tot
+            ? `<span class="badge badge-green">Tam (${cnt}/${tot})</span>`
+            : (cnt > 0 ? `<span class="badge badge-yellow">Eksik (${cnt}/${tot})</span>` : `<span class="badge badge-red">0 / ${tot}</span>`);
+
+        return `
+        <div class="stu-item-card">
+            <div class="stu-item-top">
+                <div>
+                    <span class="stu-no-pill">${escapeHtml(stu.no)}</span>
+                    <span class="stu-name-line">${escapeHtml(stu.name)}</span>
+                </div>
+                ${badge}
+            </div>
+            <div class="mat-toggle-grid">
+                ${buttonsHtml}
+            </div>
+        </div>`;
+    }).join('');
+}
+function toggleStudentMaterialByIndex(date, stuId, matIndex) {
+    const cls = document.getElementById('matCheckClass').value;
+    const matName = appData.materials[matIndex];
+    if (!matName) return;
+    const key = `${date}_${cls}_${stuId}`;
+    if (!appData.materialRecords[key]) appData.materialRecords[key] = {};
+    appData.materialRecords[key][matName] = !appData.materialRecords[key][matName];
+    persistData();
+    renderMaterialCheckTable();
+}
+function markAllMaterialsPresent() {
+    const date = document.getElementById('matCheckDate').value;
+    const cls = document.getElementById('matCheckClass').value;
+    getStudentsByClass(cls).forEach(stu => {
+        const key = `${date}_${cls}_${stu.id}`;
+        if (!appData.materialRecords[key]) appData.materialRecords[key] = {};
+        appData.materials.forEach(m => appData.materialRecords[key][m] = true);
+    });
+    persistData();
+    renderMaterialCheckTable();
+}
+
+/* 5. TAM EKRAN TAHTA GÖRÜNÜMÜ */
+function openSmartboardModal() {
+    document.getElementById('smartboardOverlay').classList.add('active');
+    onSbModeChange();
+}
+function closeSmartboardModal() {
+    document.getElementById('smartboardOverlay').classList.remove('active');
+}
+function launchSmartboardForCurrent(mode) {
+    document.getElementById('sbModeSelect').value = mode;
+    document.getElementById('smartboardOverlay').classList.add('active');
+    onSbModeChange();
+    if (mode === 'activity' && activeActivityId) {
+        document.getElementById('sbClassSelect').value = document.getElementById('evalActClassSelect').value;
+        document.getElementById('sbItemSelect').value = activeActivityId;
+    } else if (mode === 'performance' && activePerformanceId) {
+        document.getElementById('sbClassSelect').value = document.getElementById('evalPerfClassSelect').value;
+        document.getElementById('sbItemSelect').value = activePerformanceId;
+    } else if (mode === 'material') {
+        document.getElementById('sbClassSelect').value = document.getElementById('matCheckClass').value;
+        document.getElementById('sbItemSelect').value = document.getElementById('matCheckDate').value;
+    }
+    renderSmartboardGrid();
+}
+function onSbModeChange() {
+    const mode = document.getElementById('sbModeSelect').value;
+    const itemSel = document.getElementById('sbItemSelect');
+    if (mode === 'activity') {
+        const sorted = [...appData.activities].sort((a, b) => b.date.localeCompare(a.date));
+        itemSel.innerHTML = sorted.length
+            ? sorted.map(a => `<option value="${a.id}">${escapeHtml(a.title)} (${formatDateTR(a.date)})</option>`).join('')
+            : `<option value="">Etkinlik Yok</option>`;
+    } else if (mode === 'performance') {
+        const sorted = [...appData.performances].sort((a, b) => b.date.localeCompare(a.date));
+        itemSel.innerHTML = sorted.length
+            ? sorted.map(p => `<option value="${p.id}">${escapeHtml(p.title)} (${formatDateTR(p.date)})</option>`).join('')
+            : `<option value="">Performans Yok</option>`;
+    } else {
+        const dates = Array.from(new Set(Object.keys(appData.materialRecords).map(k => k.split('_')[0]))).sort((a, b) => b.localeCompare(a));
+        const curD = document.getElementById('matCheckDate').value || new Date().toISOString().split('T')[0];
+        if (dates.length && !dates.includes(curD)) dates.unshift(curD);
+        else if (!dates.length) dates.push(curD);
+        itemSel.innerHTML = dates.map(d => `<option value="${d}">${formatDateTR(d)} Yoklaması</option>`).join('');
+    }
+    renderSmartboardGrid();
+}
+function renderSmartboardGrid() {
+    const mode = document.getElementById('sbModeSelect').value;
+    const cls = document.getElementById('sbClassSelect').value;
+    const itemId = document.getElementById('sbItemSelect').value;
+    const students = getStudentsByClass(cls);
+    const grid = document.getElementById('sbGridContainer');
+    const statsBar = document.getElementById('sbStatsBar');
+
+    if (!students.length) {
+        grid.innerHTML = `<div style="color:#94a3b8;">Öğrenci bulunamadı.</div>`;
+        statsBar.innerHTML = '';
+        return;
+    }
+
+    if (mode === 'activity') {
+        const act = appData.activities.find(a => a.id === itemId);
+        if (!act) { grid.innerHTML = ''; statsBar.innerHTML = ''; return; }
+        document.getElementById('sbTitle').textContent = `🖥️ ${cls} — ${act.title}`;
+        document.getElementById('sbSubtitle').textContent = `Tarih: ${formatDateTR(act.date)}`;
+        let okC = 0, midC = 0, noC = 0, waitC = 0;
+
+        grid.innerHTML = students.map(stu => {
+            const rec = appData.activityRecords[`${act.id}_${stu.id}`];
+            const crit = rec ? act.criteria.find(c => c.id === rec.critId) : null;
+            let cardClass = '', statusText = '⏳ Bekliyor';
+            if (crit) {
+                statusText = `${crit.label} (${crit.score}p)`;
+                if (crit.color === 'green') { cardClass = 'ok'; okC++; }
+                else if (crit.color === 'yellow' || crit.color === 'blue') { cardClass = 'mid'; midC++; }
+                else { cardClass = 'no'; noC++; }
+            } else waitC++;
+
+            return `
+            <div class="sb-card ${cardClass}">
+                <div style="font-size:0.75rem; color:#94a3b8;">No: ${escapeHtml(stu.no)}</div>
+                <div style="font-size:0.95rem; font-weight:700; margin:2px 0;">${escapeHtml(stu.name)}</div>
+                <div style="font-size:0.8rem; font-weight:700;">${escapeHtml(statusText)}</div>
+            </div>`;
+        }).join('');
+
+        statsBar.innerHTML = `<span>👥 ${students.length}</span> <span style="color:#4ade80;">✅ ${okC}</span> <span style="color:#fbbf24;">⚠️ ${midC}</span> <span style="color:#f87171;">❌ ${noC}</span> <span>⏳ ${waitC}</span>`;
+    } else if (mode === 'performance') {
+        const perf = appData.performances.find(p => p.id === itemId);
+        if (!perf) { grid.innerHTML = ''; statsBar.innerHTML = ''; return; }
+        const maxTot = perf.criteria.reduce((a, b) => a + Number(b.maxScore), 0);
+        document.getElementById('sbTitle').textContent = `🖥️ ${cls} — ${perf.title}`;
+        document.getElementById('sbSubtitle').textContent = `Tam Puan: ${maxTot}`;
+        let graded = 0;
+
+        grid.innerHTML = students.map(stu => {
+            const rec = appData.performanceRecords[`${perf.id}_${stu.id}`];
+            let tot = 0, has = false;
+            if (rec && rec.scores) perf.criteria.forEach(c => { if (rec.scores[c.id] !== undefined) { tot += Number(rec.scores[c.id]); has = true; } });
+            if (has) graded++;
+            const cardClass = has ? (tot >= maxTot * 0.7 ? 'ok' : (tot >= maxTot * 0.4 ? 'mid' : 'no')) : '';
+            return `
+            <div class="sb-card ${cardClass}">
+                <div style="font-size:0.75rem; color:#94a3b8;">No: ${escapeHtml(stu.no)}</div>
+                <div style="font-size:0.95rem; font-weight:700; margin:2px 0;">${escapeHtml(stu.name)}</div>
+                <div style="font-size:0.88rem; font-weight:800;">${has ? `${tot} / ${maxTot}` : '⏳ Puanlanmadı'}</div>
+            </div>`;
+        }).join('');
+        statsBar.innerHTML = `<span>👥 Toplam: ${students.length}</span> <span>📊 Puanlanan: ${graded}</span>`;
+    } else {
+        const d = itemId;
+        document.getElementById('sbTitle').textContent = `🖥️ ${cls} — Araç-Gereç`;
+        document.getElementById('sbSubtitle').textContent = `Tarih: ${formatDateTR(d)}`;
+        const totM = appData.materials.length;
+        let fullC = 0, partC = 0, noneC = 0;
+
+        grid.innerHTML = students.map(stu => {
+            const rec = appData.materialRecords[`${d}_${cls}_${stu.id}`] || {};
+            let cnt = 0; const missing = [];
+            appData.materials.forEach(m => { if (rec[m]) cnt++; else missing.push(m); });
+            let cardClass = 'no';
+            if (cnt === totM) { cardClass = 'ok'; fullC++; }
+            else if (cnt > 0) { cardClass = 'mid'; partC++; }
+            else noneC++;
+
+            return `
+            <div class="sb-card ${cardClass}">
+                <div style="font-size:0.75rem; color:#94a3b8;">No: ${escapeHtml(stu.no)}</div>
+                <div style="font-size:0.95rem; font-weight:700; margin:2px 0;">${escapeHtml(stu.name)}</div>
+                <div style="font-size:0.78rem; font-weight:600;">${cnt === totM ? '✅ Tam' : `Eksik: ${escapeHtml(missing.join(', '))}`}</div>
+            </div>`;
+        }).join('');
+        statsBar.innerHTML = `<span style="color:#4ade80;">✅ Tam: ${fullC}</span> <span style="color:#fbbf24;">⚠️ Eksik: ${partC}</span> <span style="color:#f87171;">❌ Yok: ${noneC}</span>`;
+    }
+}
+
+/* 6. RAPORLAMA VE A4 ÇIKTI */
+function onReportTypeChange() {
+    const type = document.getElementById('repType').value;
+    const itemGroup = document.getElementById('repItemSelectGroup');
+    const critGroup = document.getElementById('repCriterionFilterGroup');
+    const itemLabel = document.getElementById('repItemLabel');
+    const itemSel = document.getElementById('repItemSelect');
+    const critSel = document.getElementById('repCriterionFilter');
+
+    itemGroup.style.display = 'block';
+    critGroup.style.display = 'block';
+
+    if (type === 'single_activity') {
+        itemLabel.textContent = '3. Etkinlik Seçin';
+        const sorted = [...appData.activities].sort((a, b) => b.date.localeCompare(a.date));
+        itemSel.innerHTML = sorted.length
+            ? sorted.map(a => `<option value="${a.id}">${escapeHtml(a.title)} (${formatDateTR(a.date)})</option>`).join('')
+            : `<option value="">Etkinlik Yok</option>`;
+        updateReportCriterionDropdown();
+    } else if (type === 'all_activities' || type === 'all_performances') {
+        itemGroup.style.display = 'none';
+        critGroup.style.display = 'none';
+    } else if (type === 'single_performance') {
+        itemLabel.textContent = '3. Performans Seçin';
+        const sorted = [...appData.performances].sort((a, b) => b.date.localeCompare(a.date));
+        itemSel.innerHTML = sorted.length
+            ? sorted.map(p => `<option value="${p.id}">${escapeHtml(p.title)} (${formatDateTR(p.date)})</option>`).join('')
+            : `<option value="">Performans Yok</option>`;
+        critSel.innerHTML = `<option value="ALL">Tüm Öğrenciler</option><option value="GRADED">Sadece Puanlananlar</option><option value="UNGRADED">Puanlanmayanlar</option>`;
+    } else if (type === 'materials_report') {
+        itemLabel.textContent = '3. Kontrol Tarihi';
+        const cls = document.getElementById('repClassSelect').value;
+        const dates = Array.from(new Set(Object.keys(appData.materialRecords).filter(k => k.split('_')[1] === cls).map(k => k.split('_')[0]))).sort((a, b) => b.localeCompare(a));
+        const defD = document.getElementById('matCheckDate').value || new Date().toISOString().split('T')[0];
+        itemSel.innerHTML = (dates.length ? dates : [defD]).map(d => `<option value="${d}">${formatDateTR(d)}</option>`).join('');
+        critSel.innerHTML = `<option value="ALL">Tüm Öğrenciler</option><option value="COMPLETE">Tam Getirenler</option><option value="MISSING">Eksik / Getirmeyenler</option>`;
+    } else if (type === 'student_individual') {
+        itemLabel.textContent = '3. Öğrenci Seçin';
+        const cls = document.getElementById('repClassSelect').value;
+        const stus = getStudentsByClass(cls);
+        itemSel.innerHTML = stus.length
+            ? stus.map(s => `<option value="${s.id}">${escapeHtml(s.no)} - ${escapeHtml(s.name)}</option>`).join('')
+            : `<option value="">Öğrenci Yok</option>`;
+        critGroup.style.display = 'none';
+    }
+    generateReport();
+}
+function onReportClassChange() { onReportTypeChange(); }
+function onReportItemChange() {
+    if (document.getElementById('repType').value === 'single_activity') updateReportCriterionDropdown();
+    generateReport();
+}
+function updateReportCriterionDropdown() {
+    const act = appData.activities.find(a => a.id === document.getElementById('repItemSelect').value);
+    const critSel = document.getElementById('repCriterionFilter');
+    critSel.innerHTML = `<option value="ALL">Tüm Öğrenciler</option>` +
+        (act ? act.criteria.map(c => `<option value="${c.id}">Sadece: ${escapeHtml(c.label)}</option>`).join('') : '') +
+        `<option value="NONE">Sadece: Değerlendirilmeyenler</option>`;
+}
+function buildA4Header(reportTitle, subMeta) {
+    const s = appData.settings;
+    return `
+        <div style="text-align:center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px;">
+            <div style="font-size: 13px; font-weight: bold; text-transform: uppercase;">${escapeHtml(s.schoolName || 'T.C. MİLLÎ EĞİTİM BAKANLIĞI')}</div>
+            <div style="font-size: 12px; font-weight: bold; margin-top: 2px;">${escapeHtml(s.eduYear || '2026-2027')} EĞİTİM-ÖĞRETİM YILI ${escapeHtml((s.branchName || 'DERS').toUpperCase())} DERSİ</div>
+            <div style="font-size: 14px; font-weight: bold; margin-top: 4px; text-decoration: underline;">${escapeHtml(reportTitle)}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:10px; font-family:Arial, sans-serif;">
+            <div><strong>Öğretmen:</strong> ${escapeHtml(s.teacherName || '................................')}</div>
+            <div>${subMeta}</div>
+            <div><strong>Tarih:</strong> ${formatDateTR(new Date().toISOString().split('T')[0])}</div>
+        </div>`;
+}
+function buildA4Footer() {
+    if (!document.getElementById('chkShowSignature').checked) return '';
+    return `
+        <div style="margin-top: 22px; display: flex; justify-content: flex-end; font-family: Arial, sans-serif; font-size: 11px;">
+            <div style="text-align: center; min-width: 170px;">
+                <div>${formatDateTR(new Date().toISOString().split('T')[0])}</div>
+                <div style="font-weight: bold; margin-top: 4px;">${escapeHtml(appData.settings.teacherName || 'Ders Öğretmeni')}</div>
+                <div>${escapeHtml(appData.settings.branchName ? appData.settings.branchName + ' Öğretmeni' : 'Ders Öğretmeni')}</div>
+                <div style="margin-top: 20px;">İmza</div>
+            </div>
+        </div>`;
+}
+function generateReport() {
+    const type = document.getElementById('repType').value;
+    const cls = document.getElementById('repClassSelect').value;
+    const students = getStudentsByClass(cls);
+    const showStats = document.getElementById('chkShowStats').checked;
+    const showNotes = document.getElementById('chkShowNotes').checked;
+    const statsRow = document.getElementById('reportStatsRow');
+    const a4Out = document.getElementById('a4ReportContent');
+    statsRow.innerHTML = '';
+
+    if (!students.length) {
+        a4Out.innerHTML = `<p style="text-align:center; padding:40px;">Seçili sınıfta öğrenci kaydı bulunamadı.</p>`;
+        return;
+    }
+
+    if (type === 'single_activity') {
+        const act = appData.activities.find(a => a.id === document.getElementById('repItemSelect').value);
+        if (!act) { a4Out.innerHTML = '<p style="text-align:center; padding:30px;">Etkinlik bulunamadı.</p>'; return; }
+        const critFilter = document.getElementById('repCriterionFilter').value;
+        const counts = {}; act.criteria.forEach(c => counts[c.id] = 0);
+        let ungraded = 0;
+
+        students.forEach(s => {
+            const rec = appData.activityRecords[`${act.id}_${s.id}`];
+            if (rec && rec.critId && counts[rec.critId] !== undefined) counts[rec.critId]++;
+            else ungraded++;
+        });
+
+        if (showStats) {
+            statsRow.innerHTML = act.criteria.map(c => `<div class="stat-box"><div class="stat-val">${counts[c.id]} <small style="font-size:0.8rem;">(%${Math.round(counts[c.id]/students.length*100)})</small></div><div class="stat-lbl">${escapeHtml(c.label)}</div></div>`).join('') + `<div class="stat-box"><div class="stat-val" style="color:var(--gray);">${ungraded}</div><div class="stat-lbl">Değerlendirilmeyen</div></div>`;
+        }
+
+        const filtered = students.filter(s => {
+            const rec = appData.activityRecords[`${act.id}_${s.id}`];
+            if (critFilter === 'ALL') return true;
+            if (critFilter === 'NONE') return !rec || !rec.critId;
+            return rec && rec.critId === critFilter;
+        });
+
+        a4Out.innerHTML = `
+            ${buildA4Header('ETKİNLİK DEĞERLENDİRME ANALİZ RAPORU', `<strong>Sınıf:</strong> ${escapeHtml(cls)} | <strong>Etkinlik Tarihi:</strong> ${formatDateTR(act.date)}`)}
+            <div style="font-family:Arial; font-size:11px; margin-bottom:8px; padding:6px; background:#f8fafc; border:1px solid #999;"><strong>Etkinlik:</strong> ${escapeHtml(act.title)}</div>
+            <table><thead><tr><th style="width:35px;">Sıra</th><th style="width:65px;">No</th><th>Adı Soyadı</th><th>Durum</th><th style="width:55px;">Puan</th>${showNotes ? '<th>Not</th>' : ''}</tr></thead>
+            <tbody>${filtered.map((s, i) => {
+                const rec = appData.activityRecords[`${act.id}_${s.id}`] || {};
+                const crit = act.criteria.find(c => c.id === rec.critId);
+                return `<tr><td style="text-align:center;">${i+1}</td><td style="text-align:center;">${escapeHtml(s.no)}</td><td>${escapeHtml(s.name)}</td><td>${crit ? escapeHtml(crit.label) : 'Değerlendirilmedi'}</td><td style="text-align:center;">${crit ? crit.score : '-'}</td>${showNotes ? `<td>${escapeHtml(rec.note||'')}</td>` : ''}</tr>`;
+            }).join('')}</tbody></table>${buildA4Footer()}`;
+    } else if (type === 'all_activities') {
+        const acts = appData.activities.filter(a => a.targetClass === 'ALL' || a.targetClass === cls).sort((a, b) => a.date.localeCompare(b.date));
+        if (!acts.length) { a4Out.innerHTML = '<p style="text-align:center; padding:30px;">Kayıtlı etkinlik yok.</p>'; return; }
+        a4Out.innerHTML = `
+            ${buildA4Header(`${escapeHtml(cls)} SINIFI TÜM ETKİNLİKLER ÇİZELGESİ`, `<strong>Sınıf:</strong> ${escapeHtml(cls)}`)}
+            <table><thead><tr><th>No</th><th>Adı Soyadı</th>${acts.map((a, i) => `<th style="font-size:10px; text-align:center;">E${i+1}: ${escapeHtml(a.title.slice(0,16))}</th>`).join('')}<th>Ort.</th></tr></thead>
+            <tbody>${students.map(s => {
+                let sum = 0, cnt = 0;
+                const cols = acts.map(a => {
+                    const rec = appData.activityRecords[`${a.id}_${s.id}`];
+                    const crit = rec ? a.criteria.find(c => c.id === rec.critId) : null;
+                    if (crit) { sum += Number(crit.score); cnt++; }
+                    return `<td style="text-align:center; font-size:10px;">${crit ? escapeHtml(crit.label) : '-'}</td>`;
+                }).join('');
+                return `<tr><td style="text-align:center;">${escapeHtml(s.no)}</td><td>${escapeHtml(s.name)}</td>${cols}<td style="text-align:center; font-weight:bold;">${cnt ? (sum/cnt).toFixed(1) : '-'}</td></tr>`;
+            }).join('')}</tbody></table>${buildA4Footer()}`;
+    } else if (type === 'single_performance') {
+        const perf = appData.performances.find(p => p.id === document.getElementById('repItemSelect').value);
+        if (!perf) { a4Out.innerHTML = '<p style="text-align:center; padding:30px;">Performans ödevi bulunamadı.</p>'; return; }
+        const maxTot = perf.criteria.reduce((a, b) => a + Number(b.maxScore), 0);
+        const filter = document.getElementById('repCriterionFilter').value;
+        const rows = students.map(s => {
+            const rec = appData.performanceRecords[`${perf.id}_${s.id}`] || { scores: {}, note: '' };
+            let tot = 0, has = false;
+            perf.criteria.forEach(c => { if (rec.scores[c.id] !== undefined) { tot += Number(rec.scores[c.id]); has = true; } });
+            return { s, rec, tot, has };
+        }).filter(r => filter === 'GRADED' ? r.has : (filter === 'UNGRADED' ? !r.has : true));
+        a4Out.innerHTML = `
+            ${buildA4Header('PERFORMANS ÖDEVİ DEĞERLENDİRME ÇİZELGESİ', `<strong>Sınıf:</strong> ${escapeHtml(cls)} | <strong>Konu:</strong> ${escapeHtml(perf.title)}`)}
+            <table><thead><tr><th>No</th><th>Adı Soyadı</th>${perf.criteria.map(c => `<th>${escapeHtml(c.name)} (${c.maxScore}p)</th>`).join('')}<th>TOPLAM (${maxTot}p)</th>${showNotes ? '<th>Not</th>' : ''}</tr></thead>
+            <tbody>${rows.map(r => `<tr><td style="text-align:center;">${escapeHtml(r.s.no)}</td><td>${escapeHtml(r.s.name)}</td>${perf.criteria.map(c => `<td style="text-align:center;">${r.rec.scores[c.id] ?? '-'}</td>`).join('')}<td style="text-align:center; font-weight:bold;">${r.has ? r.tot : '-'}</td>${showNotes ? `<td>${escapeHtml(r.rec.note||'')}</td>` : ''}</tr>`).join('')}</tbody></table>${buildA4Footer()}`;
+    } else if (type === 'all_performances') {
+        const perfs = appData.performances.filter(p => p.targetClass === 'ALL' || p.targetClass === cls).sort((a, b) => a.date.localeCompare(b.date));
+        if (!perfs.length) { a4Out.innerHTML = '<p style="text-align:center; padding:30px;">Kayıtlı performans ödevi yok.</p>'; return; }
+        a4Out.innerHTML = `
+            ${buildA4Header(`${escapeHtml(cls)} SINIFI TÜM PERFORMANS ÖDEVLERİ ÖZETİ`, `<strong>Sınıf:</strong> ${escapeHtml(cls)}`)}
+            <table><thead><tr><th>No</th><th>Adı Soyadı</th>${perfs.map((p, i) => `<th>P${i+1}: ${escapeHtml(p.title.slice(0,18))}</th>`).join('')}<th>Ort.</th></tr></thead>
+            <tbody>${students.map(s => {
+                let sum = 0, cnt = 0;
+                const cols = perfs.map(p => {
+                    const rec = appData.performanceRecords[`${p.id}_${s.id}`];
+                    let tot = 0, has = false;
+                    if (rec && rec.scores) p.criteria.forEach(c => { if (rec.scores[c.id] !== undefined) { tot += Number(rec.scores[c.id]); has = true; } });
+                    if (has) { sum += tot; cnt++; }
+                    return `<td style="text-align:center;">${has ? tot : '-'}</td>`;
+                }).join('');
+                return `<tr><td style="text-align:center;">${escapeHtml(s.no)}</td><td>${escapeHtml(s.name)}</td>${cols}<td style="text-align:center; font-weight:bold;">${cnt ? (sum/cnt).toFixed(1) : '-'}</td></tr>`;
+            }).join('')}</tbody></table>${buildA4Footer()}`;
+    } else if (type === 'materials_report') {
+        const date = document.getElementById('repItemSelect').value;
+        const filter = document.getElementById('repCriterionFilter').value;
+        const totM = appData.materials.length;
+        const rows = students.map(s => {
+            const rec = appData.materialRecords[`${date}_${cls}_${s.id}`] || {};
+            let cnt = 0; appData.materials.forEach(m => { if (rec[m]) cnt++; });
+            return { s, rec, cnt, isFull: cnt === totM };
+        }).filter(r => filter === 'COMPLETE' ? r.isFull : (filter === 'MISSING' ? !r.isFull : true));
+        a4Out.innerHTML = `
+            ${buildA4Header(`${escapeHtml(cls)} SINIFI DERS ARAÇ-GEREÇ RAPORU`, `<strong>Sınıf:</strong> ${escapeHtml(cls)} | <strong>Tarih:</strong> ${formatDateTR(date)}`)}
+            <table><thead><tr><th>No</th><th>Adı Soyadı</th>${appData.materials.map(m => `<th>${escapeHtml(m)}</th>`).join('')}<th>Durum</th></tr></thead>
+            <tbody>${rows.map(r => `<tr><td style="text-align:center;">${escapeHtml(r.s.no)}</td><td>${escapeHtml(r.s.name)}</td>${appData.materials.map(m => `<td style="text-align:center;">${r.rec[m] ? 'VAR (+)' : 'YOK (-)'}</td>`).join('')}<td style="text-align:center;">${r.isFull ? 'TAM' : `EKSİK (${r.cnt}/${totM})`}</td></tr>`).join('')}</tbody></table>${buildA4Footer()}`;
+    } else if (type === 'student_individual') {
+        const stu = appData.students.find(s => s.id === document.getElementById('repItemSelect').value);
+        if (!stu) return;
+        const acts = appData.activities.filter(a => a.targetClass === 'ALL' || a.targetClass === cls);
+        const perfs = appData.performances.filter(p => p.targetClass === 'ALL' || p.targetClass === cls);
+        a4Out.innerHTML = `
+            ${buildA4Header('BİREYSEL ÖĞRENCİ ÇALIŞMA RAPORU', `<strong>Sınıf/No:</strong> ${escapeHtml(stu.className)}-${escapeHtml(stu.no)} | <strong>Öğrenci:</strong> ${escapeHtml(stu.name)}`)}
+            <h4 style="font-family:Arial; font-size:12px; margin:8px 0;">Etkinlikler</h4>
+            <table><thead><tr><th>Tarih</th><th>Etkinlik</th><th>Durum</th><th>Puan</th></tr></thead>
+            <tbody>${acts.length ? acts.map(a => { const rec = appData.activityRecords[`${a.id}_${stu.id}`] || {}; const c = a.criteria.find(x => x.id === rec.critId); return `<tr><td>${formatDateTR(a.date)}</td><td>${escapeHtml(a.title)}</td><td>${c ? escapeHtml(c.label) : '-'}</td><td>${c ? c.score : '-'}</td></tr>`; }).join('') : '<tr><td colspan="4">Etkinlik yok</td></tr>'}</tbody></table>
+            <h4 style="font-family:Arial; font-size:12px; margin:12px 0 6px;">Performans Ödevleri</h4>
+            <table><thead><tr><th>Tarih</th><th>Konu</th><th>Puan</th></tr></thead>
+            <tbody>${perfs.length ? perfs.map(p => { const rec = appData.performanceRecords[`${p.id}_${stu.id}`] || { scores: {} }; let t = 0, h = false; p.criteria.forEach(c => { if (rec.scores[c.id] !== undefined) { t += Number(rec.scores[c.id]); h = true; } }); return `<tr><td>${formatDateTR(p.date)}</td><td>${escapeHtml(p.title)}</td><td>${h ? t : '-'}</td></tr>`; }).join('') : '<tr><td colspan="3">Performans yok</td></tr>'}</tbody></table>${buildA4Footer()}`;
+    }
+}
+
+/* 7. YEDEKLEME, WORD (.DOC) & TEST */
+async function exportBackupJSON() {
+    const jsonStr = JSON.stringify(appData, null, 2);
+    const fileName = `Ogrenci_Takip_Yedek_${new Date().toISOString().slice(0, 10)}.json`;
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+
+    if (navigator.canShare && navigator.share) {
+        try {
+            const file = new File([blob], fileName, { type: 'application/json' });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'Öğrenci Takip Yedeği' });
+                return;
+            }
+        } catch (err) { if (err.name === 'AbortError') return; }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName; a.click();
+    URL.revokeObjectURL(url);
+    showToast('⬇️ Yedek İndirildi');
+}
+function importBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!confirm('Mevcut veriler yedek dosyasındaki verilerle değiştirilecek. Devam edilsin mi?')) { event.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            appData = sanitizeAppData(JSON.parse(e.target.result));
+            persistData(true);
+            refreshAllUI();
+            alert('✅ Yedek dosyası başarıyla yüklendi!');
+        } catch (err) { alert('Geçersiz yedek dosyası!'); }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+async function exportA4WordDOC() {
+    const content = document.getElementById('a4ReportContent').innerHTML;
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page{size:A4 portrait;margin:1.2cm;}body{font-family:'Times New Roman',serif;}table{width:100%;border-collapse:collapse;font-family:Arial;font-size:9.5pt;}th,td{border:1px solid #000;padding:4px 6px;}th{background:#e2e8f0;}</style></head><body>${content}</body></html>`;
+    const fileName = `${document.getElementById('repClassSelect').value || 'Rapor'}_Takip_Raporu.doc`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+
+    if (navigator.canShare && navigator.share) {
+        try {
+            const file = new File([blob], fileName, { type: 'application/msword' });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: fileName });
+                return;
+            }
+        } catch (err) { if (err.name === 'AbortError') return; }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName; a.click();
+    URL.revokeObjectURL(url);
+    showToast('📄 Word Dosyası İndirildi');
+}
+function saveSettings() {
+    appData.settings.schoolName = document.getElementById('setSchoolName').value.trim();
+    appData.settings.eduYear = document.getElementById('setEduYear').value.trim();
+    appData.settings.teacherName = document.getElementById('setTeacherName').value.trim();
+    appData.settings.branchName = document.getElementById('setBranchName').value.trim();
+    persistData();
+    refreshAllUI();
+}
+function loadSampleDemoData() {
+    if (appData.students.length > 0 || appData.activities.length > 0) {
+        if (!confirm('Mevcut verilerin üzerine örnek veri eklenecek (silinmez, eklenir). Devam edilsin mi?')) return;
+    }
+    const today = new Date().toISOString().split('T')[0];
+    const s1 = uid(), s2 = uid(), s3 = uid(), s4 = uid(), s5 = uid();
+    appData.students.push(
+        { id: s1, className: '9-A', no: '101', name: 'Ahmet Yılmaz' },
+        { id: s2, className: '9-A', no: '102', name: 'Ayşe Kaya' },
+        { id: s3, className: '9-A', no: '103', name: 'Mehmet Demir' },
+        { id: s4, className: '9-A', no: '104', name: 'Zeynep Şahin' },
+        { id: s5, className: '10-B', no: '201', name: 'Elif Arslan' }
+    );
+    const actId = uid();
+    appData.activities.push({
+        id: actId, title: '1. Ünite Harita Bilgisi Uygulaması', date: today, targetClass: 'ALL',
+        criteria: [
+            { id: 'c_tam', label: 'Tam Yaptı', score: 100, color: 'green' },
+            { id: 'c_eksik', label: 'Eksik Yaptı', score: 50, color: 'yellow' },
+            { id: 'c_yok', label: 'Yapmadı', score: 0, color: 'red' }
+        ]
+    });
+    appData.activityRecords[`${actId}_${s1}`] = { critId: 'c_tam', note: 'Eksiksiz' };
+    appData.activityRecords[`${actId}_${s2}`] = { critId: 'c_tam', note: '' };
+    appData.activityRecords[`${actId}_${s3}`] = { critId: 'c_eksik', note: 'Ölçek eksik' };
+    appData.activityRecords[`${actId}_${s4}`] = { critId: 'c_yok', note: '' };
+
+    const perfId = uid();
+    appData.performances.push({
+        id: perfId, title: '1. Dönem İklim ve Bitki Örtüsü Projesi', date: today, targetClass: 'ALL',
+        criteria: [
+            { id: 'p_icerik', name: 'İçerik ve Doğruluk', maxScore: 40 },
+            { id: 'p_duzen', name: 'Tertip ve Düzen', maxScore: 30 },
+            { id: 'p_teslim', name: 'Zamanında Teslim', maxScore: 30 }
+        ]
+    });
+    appData.performanceRecords[`${perfId}_${s1}`] = { scores: { p_icerik: 38, p_duzen: 28, p_teslim: 30 }, note: 'Başarılı' };
+    appData.performanceRecords[`${perfId}_${s2}`] = { scores: { p_icerik: 35, p_duzen: 25, p_teslim: 30 }, note: '' };
+
+    appData.materialRecords[`${today}_9-A_${s1}`] = { 'Ders Kitabı': true, 'Ders Defteri': true, 'Harita / Atlas': true, 'Etkinlik Föyü': true };
+    appData.materialRecords[`${today}_9-A_${s3}`] = { 'Ders Kitabı': true, 'Ders Defteri': false, 'Harita / Atlas': false, 'Etkinlik Föyü': true };
+
+    persistData(true);
+    refreshAllUI();
+    showToast('✅ Örnek 9-A & 10-B Verileri Yüklendi!');
+}
+function runSystemDiagnostics() {
+    const box = document.getElementById('diagnosticResultBox');
+    box.style.display = 'block';
+    const checks = [
+        { name: 'JavaScript Motoru', ok: true, detail: 'Aktif ve Çalışıyor' },
+        { name: 'Depolama Katmanı', ok: true, detail: isPersistentStorageAvailable ? 'Kalıcı Hafıza Aktif' : 'Oturum Hafızası Aktif (Yedek alın!)' },
+        { name: 'Alt Navigasyon Sekmeleri', ok: document.querySelectorAll('#bottomNavBar .bnav-btn').length === 6, detail: '6/6 Sekme Hazır' },
+        { name: 'Kayıtlı Öğrenci Sayısı', ok: true, detail: `${appData.students.length} öğrenci / ${getUniqueClasses().length} sınıf` },
+        { name: 'Etkinlik / Performans', ok: true, detail: `${appData.activities.length} etkinlik, ${appData.performances.length} performans` },
+        { name: 'Materyal Tanımı', ok: appData.materials.length > 0, detail: `${appData.materials.length} araç-gereç tanımlı` },
+        { name: 'Tarayıcı Dili', ok: true, detail: (navigator.language || 'bilinmiyor') }
+    ];
+    box.innerHTML = '<strong>🩺 Sistem Test Sonucu:</strong><ul style="margin:6px 0 0 18px; padding-left:0;">' +
+        checks.map(c => `<li style="list-style:none; padding:3px 0;">${c.ok ? '✅' : '❌'} <strong>${c.name}:</strong> ${c.detail}</li>`).join('') + '</ul>';
+}
+function resetAllData() {
+    if (!confirm('DİKKAT! Kayıtlı TÜM veriler silinecek. Emin misiniz?')) return;
+    safeStorage.removeItem(STORAGE_KEY);
+    appData = getDefaultAppData();
+    activeActivityId = null;
+    activePerformanceId = null;
+    document.getElementById('activityEvaluationCard').style.display = 'none';
+    document.getElementById('perfEvaluationCard').style.display = 'none';
+    refreshAllUI();
+    showToast('🗑️ Tüm veriler sıfırlandı');
+}
+function formatDateTR(isoStr) {
+    if (!isoStr || !isoStr.includes('-')) return isoStr || '';
+    const [y, m, d] = isoStr.split('-');
+    return `${d}.${m}.${y}`;
+}
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>
